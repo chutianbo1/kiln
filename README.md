@@ -1,16 +1,60 @@
 # Kiln
 
-把 HTML、前端 zip、PHP、Python 这些东西，打成能在别人电脑上装的包。
+把一个文件夹的 HTML、一个 `dist.zip`、一个 `main.py`，压成能在别人机器上双击安装的包。
+
+**安卓 APK 1.5 MB，里面没有 Python，也没有 Gradle。**
+
+![license](https://img.shields.io/badge/license-MIT-blue)
+![python](https://img.shields.io/badge/python-3.11%2B-3776ab)
+![apk](https://img.shields.io/badge/APK-1.5_MB-0ea5e9)
 
 ```bash
-kiln new my-app
-cd my-app
+pip install -e .
+kiln new my-app && cd my-app
+kiln build -t apk      # 1.5 MB，装上就是普通 App
+kiln build -t win      # 1 MB 出头的 exe，目标机器不用装 Python
 kiln build -t deb,single,portable
 ```
 
-就这一个命令，出三种 Linux 产物：`.deb` 安装包、单文件 `.run`、便携 zip。要 Windows 的 exe 就 `-t win`，要安卓就 `-t apk`。
+核心全在 Python 标准库里：没有 Electron，没有 GUI，不需要 root，不拉 Docker 镜像。
 
-不用装 Electron，不用开 GUI，不需要 root。核心逻辑全是 Python 标准库，`pip install -e .` 完事。
+## 和别人比
+
+做同一件事的工具不少，做法不一样：
+
+| | ApkStart 那一类 | buildozer | Capacitor / Cordova | Kiln |
+|---|---|---|---|---|
+| 怎么让页面跑起来 | 电脑里开一个安卓虚拟镜像 | APK 里塞 Python 解释器 | 生成 Gradle 工程再编 | 直接调 Google 的 aapt2 / javac / d8 |
+| APK 大小 | 镜像本身就几个 GB | 20 MB 起 | 5~10 MB | 1~2 MB |
+| 装完要什么 | 镜像、模拟器、虚拟化 | SDK + NDK + 交错的依赖 | Android Studio + JDK | 一个 Python 3 |
+| 产物是什么 | 虚拟安卓里的 App | 带解释器的 App | 真原生 App | 真原生 App（纯 Java + 系统 WebView） |
+
+那条流水线不是自己发明的，就是 Android 文档里“手工构建”那一套，只是每一步的路径、参数、签名都帮你接好了：
+
+```
+aapt2 compile → aapt2 link（把页面打进 assets）→ javac → d8 → 塞 classes.dex → zipalign → apksigner
+```
+
+不想真跑只想看它会敲什么，加 `--apk-dry`，完整命令行一步步打出来，一个字节不落盘。
+
+## English
+
+Kiln turns a folder of HTML (or a Python script) into a real installable package. One command, no IDE, no wrapper framework.
+
+```bash
+kiln new my-app && cd my-app
+kiln build -t apk    # ~1.5 MB APK, plain Java + system WebView
+kiln build -t win    # ~1 MB exe (MinGW + WebView2), no Python on the target
+kiln build -t deb    # its own ar + tar.gz writer, dpkg-deb optional
+```
+
+For the APK target it drives Google's build-tools in order (`aapt2 compile`, `aapt2 link`, `javac`, `d8`, `zipalign`, `apksigner`) instead of generating a Gradle project — that's why the output stays around 1.5 MB and the build doesn't pull a JVM-based build system.
+
+Sources: `html` / `web` (zip, 7z or a dir) / `php` / `python` / `c` / `cpp` / `go` / `java` / `node`. Targets: `deb` / `single` (self-extracting `.run`) / `portable` / `win` / `apk`. Dev toolchains (SDK, NDK, JDK, WebView2, MinGW) are optional extras fetched by `kiln toolchain install`, nothing is bundled.
+
+`kiln build --json` prints one JSON document on stdout and pushes all logs to stderr. `kiln mcp` speaks MCP over stdio if you want an agent to call it directly. Docs below are in Chinese; the CLI itself is plain English (`kiln --help`).
+
+*Extra note for the 60% of users who will hit this: `dl.google.com` is unreliable from mainland China without a proxy. Kiln doesn't pretend otherwise — when a download dies it tells you which of three things to try, instead of printing a traceback.*
 
 ---
 
@@ -235,12 +279,6 @@ sudo apt install -y dpkg-dev     # 官方 dpkg-deb
 
 ## APK 有两条路，默认走原生那条
 
-`-t apk` 出来的不是“APK 里塞个 Python 解释器”那种几十兆的壳，是用 Google 官方 build-tools 手工拼的原生包：
-
-```
-aapt2 compile → aapt2 link（把页面打进 assets）→ javac → d8 → 塞 classes.dex → zipalign → apksigner
-```
-
 产物 1~2 MB，一个 `MainActivity` 加系统 WebView，纯 Java，不带任何运行时，手机上装上去跟普通 App 没区别。
 
 | 引擎 | 用于 | 体积 | 说明 |
@@ -249,14 +287,6 @@ aapt2 compile → aapt2 link（把页面打进 assets）→ javac → d8 → 塞
 | `--apk-engine kivy` | python | 20 MB 起 | buildozer 生成工程，APK 里带 Python |
 
 `auto` 会自己选：web/html 有 SDK 就原生，没有就退回 kivy 并告诉你为什么。Python 项目只能 kivy，因为那是 Java 的活，我硬凑也凑不出来。
-
-不想真跑、只想看看它会敲哪些命令，加 `--apk-dry`：
-
-```bash
-kiln build -t apk --apk-dry
-```
-
-它会一步一步把完整命令行打出来，一个字节都不落盘。适合先检查参数对不对，或者在没装 SDK 的机器上确认流程。
 
 签名用的是第一次构建时自动生成的自签证书（`~/.kiln/debug.keystore`，密码 `android`）。装机、自用、群里发着玩都够，上应用商店得换成你自己的正式证书。
 
@@ -433,7 +463,7 @@ ar 和 tar.gz 是手写的，没调 dpkg-deb、没调 debhelper、也没用 mksq
 python -m unittest discover -s tests -v
 ```
 
-25 个测试，包括真的调 `dpkg-deb` 去校验产物、真的跑 `.run` 看它能不能起来、真的拿 JSON-RPC 报文打 MCP 服务器。
+测试会真的调 `dpkg-deb` 去校验产物、真的把 `.run` 解出来看能不能跑、真的把 JSON-RPC 报文发给 MCP 服务器。用假 SDK 目录验证原生 APK 的每一步命令顺序，所以没装 SDK 也能跑。
 
 ```
 kiln/
@@ -467,6 +497,8 @@ kiln/
 以前给别人做个小工具，想让人双击就能用，绕不开两件事：装个几百兆的模拟器，或者教对方怎么开命令行。两头都挺别扭的。
 
 Kiln 就是把这几步压成一条命令。没想做成大而全的框架，能少一步是一步。
+
+要是这东西帮你省了一个下午，点个 star 就够了——我一个人维护，靠的就是知道还有人在用。
 
 ## License
 
