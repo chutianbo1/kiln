@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kiln-cli"
+version = "0.9.0"
+description = "把 HTML / Python 项目烧成 deb、exe 的命令行打包工具"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "chutianbo1" }]
+keywords = ["packaging", "deb", "pyinstaller", "html", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: System :: Software Distribution",
+]
+dependencies = []
+
+[project.optional-dependencies]
+win = ["pyinstaller>=6.0", "pywebview>=5.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+kiln = "kiln.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/chutianbo1/kiln"
+Issues = "https://github.com/chutianbo1/kiln/issues"
+
+[tool.setuptools]
+packages = ["kiln"]

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.build/
+.venv/
+venv/
+.pytest_cache/
+*.deb
+*.exe
+*.spec
+examples/*/dist/
+examples/*/android/bin/
+bootstrap/_build/
+bootstrap/kiln_app.zip
+examples/web-bundle/site.zip
