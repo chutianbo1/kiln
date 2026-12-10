@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hello-html</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 600px at 20% 0%, #312e81 0%, #0b1020 55%, #05070d 100%);
+    color: #e5e7eb;
+  }
+  .card {
+    width: min(520px, 88vw); padding: 36px 32px; border-radius: 22px;
+    background: rgba(255,255,255,.07); backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 24px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+    text-align: center;
+  }
+  h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: .5px; }
+  p  { margin: 0 0 26px; color: #9aa4b2; font-size: 14px; line-height: 1.7; }
+  .count { font-size: 64px; font-weight: 700; letter-spacing: -2px;
+           background: linear-gradient(180deg,#a5b4fc,#38bdf8); -webkit-background-clip: text;
+           background-clip: text; color: transparent; }
+  button {
+    margin-top: 18px; padding: 12px 26px; border-radius: 999px; cursor: pointer;
+    font-size: 15px; color: #fff; border: 1px solid rgba(255,255,255,.2);
+    background: linear-gradient(135deg,#6366f1,#0ea5e9);
+    box-shadow: 0 10px 30px rgba(56,189,248,.28); transition: transform .15s ease, filter .15s ease;
+  }
+  button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  button:active { transform: translateY(1px) scale(.99); }
+  footer { margin-top: 26px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>hello-html</h1>
+    <p>这是 Kiln 生成的示例页面。<br>改 index.html，然后 <code>kiln build</code>。</p>
+    <div class="count" id="n">0</div>
+    <button id="btn">点我一下</button>
+    <footer>Built with Kiln 0.1.0</footer>
+  </main>
+<script>
+  let n = 0;
+  const el = document.getElementById('n');
+  document.getElementById('btn').addEventListener('click', () => { el.textContent = ++n; });
+</script>
+</body>
+</html>

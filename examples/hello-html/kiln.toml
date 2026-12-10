@@ -1,0 +1,22 @@
+# Kiln 项目描述文件
+[app]
+name = "Hello Html"
+id = "io.kiln.hello.html"
+version = "0.1.0"
+kind = "html"
+entry = "index.html"
+description = "一个由 Kiln 生成的示例应用"
+author = "你的名字 <you@example.com>"
+homepage = ""
+license = "MIT"
+width = 1100
+height = 720
+# icon = "icon.png"
+
+[deb]
+depends = []
+section = "utils"
+
+[win]
+onefile = true
+console = false

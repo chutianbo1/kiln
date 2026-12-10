@@ -1,0 +1,13 @@
+[app]
+name = "Web Bundle"
+id = "io.kiln.webbundle"
+version = "0.1.0"
+kind = "web"
+source = "site"   # 想演示 zip 输入的话，改成 "site.zip"
+entry = "index.html"
+description = "前端 zip 一键打成安装包"
+author = "你的名字 <you@example.com>"
+license = "MIT"
+width = 1000
+height = 700
+archs = ["arm64-v8a", "x86_64"]

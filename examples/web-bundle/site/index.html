@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Web Bundle</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;color-scheme:dark;
+       font-family:-apple-system,"Segoe UI","PingFang SC",sans-serif;
+       background:radial-gradient(900px 500px at 30% 0%,#1e3a8a,#070b14 65%);color:#e5e7eb}
+  .card{padding:40px 36px;border-radius:22px;text-align:center;background:rgba(255,255,255,.07);
+        backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14)}
+  h1{margin:0 0 10px;font-size:24px}p{color:#93a4bd;font-size:14px;margin:0}
+  button{margin-top:22px;padding:11px 24px;border-radius:999px;border:0;cursor:pointer;color:#fff;
+         background:linear-gradient(135deg,#6366f1,#0ea5e9)}
+</style></head>
+<body><div class="card">
+  <h1>Web Bundle</h1>
+  <p>这个页面来自一个 zip 压缩包，Kiln 直接把它变成了安装包。</p>
+  <button id="b">点我</button> <p id="t" style="margin-top:14px">—</p>
+</div>
+<script>
+  let n=0;document.getElementById('b').onclick=()=>{document.getElementById('t').textContent='点了 '+(++n)+' 次';};
+</script></body></html>
