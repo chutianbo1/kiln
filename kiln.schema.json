@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/chutianbo1/kiln/main/kiln.schema.json",
+  "title": "kiln.toml",
+  "type": "object",
+  "required": [
+    "app"
+  ],
+  "properties": {
+    "app": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "应用显示名"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$",
+          "description": "反向域名标识，决定 deb 包名"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+"
+        },
+        "kind": {
+          "enum": [
+            "html",
+            "python",
+            "php",
+            "web",
+            "c",
+            "cpp",
+            "go",
+            "java",
+            "node"
+          ]
+        },
+        "entry": {
+          "type": "string",
+          "description": "kind=html 时的入口页面"
+        },
+        "main": {
+          "type": "string",
+          "description": "kind=python / php / c / cpp / go / java / node 时的入口文件"
+        },
+        "source": {
+          "type": "string",
+          "description": "kind=web 时的资源包（.zip/.7z/目录）"
+        },
+        "archs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "APK 的 ABI 列表，如 arm64-v8a / armeabi-v7a / x86_64 / x86"
+        },
+        "description": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string",
+          "description": "名字 <邮箱>"
+        },
+        "homepage": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 200
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 200
+        }
+      }
+    },
+    "deb": {
+      "type": "object",
+      "properties": {
+        "depends": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "section": {
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
+        }
+      }
+    },
+    "win": {
+      "type": "object",
+      "properties": {
+        "onefile": {
+          "type": "boolean"
+        },
+        "console": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "hidden_imports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "apk": {
+      "type": "object",
+      "properties": {
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "短名即可：INTERNET / CAMERA / READ_EXTERNAL_STORAGE …"
+        },
+        "api": {
+          "type": "integer",
+          "description": "targetSdkVersion，默认 34"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

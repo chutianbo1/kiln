@@ -1,0 +1,21 @@
+# kiln
+
+> 命令行打包工具：HTML / Python / PHP / 前端 zip / C / C++ / Go / Java / Node → deb、单文件 .run、便携 zip、Windows exe、Android APK。纯标准库核心，无 GUI，`--json` 输出，内置 MCP 服务器。
+
+版本 0.9.0 · MIT · Python 3.11+
+
+## 命令行
+
+- `kiln new <名字> [-t html|python]` — 建项目
+- `kiln build [-t deb,portable,single,win,apk|all] [--json]` — 打包
+- `kiln info|targets|doctor [--json]` — 查询
+- `kiln perms [--add/--rm/--only/-i/-w]` — 管 APK 权限
+- `kiln mcp` — 以 MCP 服务器模式运行（AI 客户端可直连）
+- `kiln toolchain install android-sdk|jdk17|buildozer` — 装安卓构建工具链，国内要先开魔法
+- `kiln exe2src <文件.exe> -o <目录>` — 从 exe 反推源码工程
+- `kiln agents` — 生成 AGENTS.md / SKILL.md / JSON Schema
+
+## 给模型的提示
+
+运行任何命令时追加 `--json`，直接解析 stdout。
+配置文件 `kiln.toml`：`[app] name/id/version/kind/entry|main/description/author`。
