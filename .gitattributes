@@ -1,0 +1,13 @@
+# 统一换行，免得 Windows 上的 bat 被 checkout 成 LF 双击就翻车
+* text=auto
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+
+*.png binary
+*.exe binary
+*.zip binary
+*.deb binary
+*.jar binary
