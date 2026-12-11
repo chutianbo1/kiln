@@ -2,7 +2,9 @@ name: release
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -34,7 +36,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: out/*.deb out/*.zip out/*.run
+          path: out/*.deb
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-more
+          path: |
+            out/*.zip
+            out/*.run
+          if-no-files-found: warn
 
   build-exe:
     needs: test
@@ -52,10 +62,12 @@ jobs:
         run: |
           cd examples/hello-html
           kiln build -t win -o ../../out-win
+          dir ../../out-win
       - uses: actions/upload-artifact@v4
         with:
           name: exe
-          path: out-win/win/*.exe
+          path: out-win/**
+          if-no-files-found: warn
 
   build-launcher:
     needs: test
@@ -77,6 +89,7 @@ jobs:
             bootstrap/kiln.exe
             bootstrap/kiln.bat
             bootstrap/kiln_app.zip
+          if-no-files-found: warn
 
   publish:
     needs: [build-linux, build-exe, build-launcher]
