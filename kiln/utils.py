@@ -12,6 +12,27 @@ import sys
 import zlib
 from pathlib import Path
 
+
+def _fix_stdio() -> None:
+    """Windows 上 stdout 被重定向时，Python 默认拿系统代码页（英文系统就是 cp1252），
+    中文一打印就 UnicodeEncodeError。CI 日志、`kiln build > build.log`、
+    被别的程序抓输出，全是这种场景。这里把它拉回 UTF-8，并允许坏字符掉成问号。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if stream is None:
+            continue
+        try:
+            enc = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+            if not stream.isatty() and enc not in ("utf8", "utf_8"):
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            else:
+                stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
+_fix_stdio()
+
 _TTY = sys.stdout.isatty()
 _VERBOSE = False
 _JSON = False
