@@ -53,6 +53,15 @@ elif name == "apksigner" and args and args[0] == "sign":
     shutil.copy2(args[-1], args[args.index("--out") + 1])
 '''
 
+SDK_VARS = ("KILN_ANDROID_HOME", "ANDROID_HOME", "ANDROID_SDK_ROOT")
+
+
+def _strip_sdk_env(env: dict) -> dict:
+    """CI 镜像上带 ANDROID_HOME，不清掉的话"没 SDK"这种用例根本测不到。"""
+    for var in SDK_VARS:
+        env.pop(var, None)
+    return env
+
 
 class NativeApkTest(unittest.TestCase):
     def setUp(self):
@@ -77,6 +86,7 @@ class NativeApkTest(unittest.TestCase):
     def _env(self):
         env = dict(os.environ)
         env["HOME"] = str(self.home)
+        _strip_sdk_env(env)
         env["KILN_ANDROID_HOME"] = str(self.sdk)
         env["PYTHONPATH"] = str(ROOT)
         return env
@@ -136,8 +146,7 @@ class NativeApkTest(unittest.TestCase):
         self.assertIn("setJavaScriptEnabled(true)", java)
 
     def test_missing_sdk_explains_magic(self):
-        env = self._env()
-        env.pop("KILN_ANDROID_HOME")
+        env = _strip_sdk_env(self._env())
         self._new()
         # 显式要 native 但没 SDK：报错，并说清楚要开魔法
         r = subprocess.run([sys.executable, "-m", "kiln", "build", "-t", "apk", "--apk-engine", "native"],

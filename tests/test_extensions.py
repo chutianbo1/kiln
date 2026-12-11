@@ -97,7 +97,9 @@ class TestDeploymentKinds(unittest.TestCase):
             (root / "kiln.toml").write_text(WEB_CONFIG, encoding="utf-8")
             _site_zip(root / "site.zip")
             p = project_mod.load(root)
-            apk.build_apk(p, Path(d) / "dist")
+            # 显式指定 kivy：auto 会去探本机 SDK，CI 镜像里正好装了 Android SDK，
+            # 那就变成跑原生流水线了，测的就不是这里想验的东西。
+            apk.build_apk(p, Path(d) / "dist", engine="kivy")
             spec = (root / "android" / "buildozer.spec").read_text(encoding="utf-8")
             self.assertIn("android.archs = arm64-v8a, x86_64", spec)
             self.assertTrue((root / "android" / "site" / "index.html").exists())
