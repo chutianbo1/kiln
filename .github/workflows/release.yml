@@ -16,7 +16,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run tests
-        run: python -m unittest discover -s tests -v
+        run: |
+          set +e
+          python -m unittest discover -s tests -v > /tmp/test.log 2>&1
+          rc=$?
+          tail -60 /tmp/test.log
+          if [ $rc -ne 0 ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(FAIL|ERROR|Traceback|AssertionError|.*Error:)' -A 12 /tmp/test.log | head -200 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $rc
 
   build-linux:
     needs: test
