@@ -65,14 +65,31 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install kiln + windows deps
+        shell: bash
         run: |
-          pip install -e .
-          pip install pyinstaller pywebview
+          set +e
+          pip install -e . > ../../pip.log 2>&1
+          rc=$?
+          tail -1 ../../pip.log
+          if [ $rc -ne 0 ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -40 ../../pip.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit $rc
+          fi
       - name: Build example exe
+        shell: bash
         run: |
+          set +e
           cd examples/hello-html
-          kiln build -t win -o ../../out-win
-          dir ../../out-win
+          kiln build -t win -o ../../out-win > ../../win.log 2>&1
+          rc=$?
+          tail -40 ../../win.log
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          tail -50 ../../win.log >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -R ../../out-win || true
+          exit $rc
       - uses: actions/upload-artifact@v4
         with:
           name: exe
